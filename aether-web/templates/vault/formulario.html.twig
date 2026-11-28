@@ -1,0 +1,69 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   vault/formulario.html.twig — Criar/editar uma senha guardada
+   Variáveis esperadas (ver VaultController::novo/editar): entrada (array|null),
+   erro (string|null), valores (array, para reexibir o formulário em caso de erro)
+========================================================================== #}
+
+{% block title %}{{ entrada ? 'Editar senha' : 'Nova senha' }}{% endblock %}
+{% block active_view %}vault{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/vault.css') }}?v=2">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <a href="{{ path('app_vault') }}" class="back-link">← Vault</a>
+            <h1>{{ entrada ? 'Editar senha' : 'Nova senha' }}</h1>
+        </div>
+        <button type="button" class="theme-toggle" id="theme" aria-label="Alternar tema">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+    </div>
+{% endblock %}
+
+{% block content %}
+    {# data-vault-modal-doc + data-vault-modal-title: usados pelo JS (ver
+       abrirModalFormulario/enviarFormularioModal em vault.js) pra extrair
+       o título e o miolo (erro + form) desta página quando ela é carregada
+       dentro do modal da lista, em vez de navegação normal. A div em si não
+       recebe estilo nenhum -- fora do modal (acesso direto à URL, ou com JS
+       desabilitado) a página renderiza exatamente como antes. #}
+    <div data-vault-modal-doc data-vault-modal-title="{{ entrada ? 'Editar senha' : 'Nova senha' }}">
+        {% if error %}
+            <p class="vault-auth-erro">{{ error }}</p>
+        {% endif %}
+
+        <form method="post" class="vault-form" action="{{ entrada ? path('app_vault_editar', { id: entrada.id }) : path('app_vault_novo') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+            <label for="vault-title">Título</label>
+            <input type="text" id="vault-title" name="title" value="{{ valores.title|default('') }}" placeholder="Ex: Gmail pessoal" required>
+
+            <label for="vault-username">Usuário</label>
+            <input type="text" id="vault-username" name="account_username" value="{{ valores.account_username|default('') }}" placeholder="Opcional">
+
+            <label for="vault-email">E-mail vinculado</label>
+            <input type="email" id="vault-email" name="account_email" value="{{ valores.account_email|default('') }}" placeholder="Opcional">
+
+            <label for="vault-password">Senha</label>
+            <div class="vault-form-senha">
+                <input type="password" id="vault-password" name="password" value="{{ valores.password|default('') }}" required>
+                <button type="button" class="vault-btn-mostrar" data-vault-form-toggle="vault-password">Mostrar</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar</button>
+        </form>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/services/vault.js') }}?v=2"></script>
+{% endblock %}
