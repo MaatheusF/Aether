@@ -24,6 +24,10 @@ add_library(aether_core STATIC
         utils/logger.hpp
         utils/DateTime.cpp
         utils/DateTime.hpp
+        utils/Base64.cpp
+        utils/Base64.hpp
+        utils/Hex.cpp
+        utils/Hex.hpp
         network/session/ConnSession.hpp
 )
 
