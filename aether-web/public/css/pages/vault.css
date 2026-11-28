@@ -33,8 +33,8 @@
 .vault-conta { display: flex; flex-direction: column; gap: 2px; color: var(--text-2); font-size: 12.5px; }
 .vault-email { color: var(--muted); font-size: 12px; }
 
-.vault-senha { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); }
-.vault-senha-valor { letter-spacing: .08em; word-break: break-all; font-size: 12.5px; }
+.vault-senha { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); min-width: 0; }
+.vault-senha-valor { flex: 1 1 auto; min-width: 0; letter-spacing: .08em; word-break: break-all; font-size: 12.5px; }
 
 .vault-btn-mostrar {
     padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-strong);
@@ -135,3 +135,33 @@
 }
 .vault-auth-card input:focus-visible { border-color: var(--accent); outline-offset: 0; }
 .vault-auth-card .btn { width: 100%; justify-content: center; }
+
+/* ---------- responsivo (telas estreitas) ----------
+   .vault-row era uma grade de 4 colunas fixas (título/conta/senha/ações) --
+   num celular isso espreme a coluna da senha até não sobrar largura
+   nenhuma, e o valor (word-break: break-all) quebra caractere a caractere
+   pra baixo, esticando a linha inteira. Abaixo de 680px a linha vira um
+   "cartão" de 2 colunas (título + ações numa faixa, o resto cada um na sua
+   própria linha cheia) -- a senha ganha a largura toda pra quebrar de
+   forma legível em vez de uma coluna estreita. grid-area não depende da
+   ordem dos elementos no HTML, então não precisa mudar lista.html.twig. */
+@media (max-width: 680px) {
+    .vault-row-head { display: none; }
+
+    .vault-row {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "titulo  acoes"
+            "conta   conta"
+            "senha   senha";
+        row-gap: 8px;
+        padding: 14px 16px;
+    }
+    .vault-titulo { grid-area: titulo; }
+    .vault-acoes { grid-area: acoes; }
+    .vault-conta { grid-area: conta; }
+    .vault-senha { grid-area: senha; }
+
+    .vault-busca { flex-wrap: wrap; }
+    .vault-busca input[type="search"] { max-width: none; flex-basis: 100%; }
+}
