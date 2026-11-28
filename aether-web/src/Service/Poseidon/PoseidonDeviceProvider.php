@@ -27,25 +27,11 @@ final class PoseidonDeviceProvider
         // no handshake TCP (ver core/network/session/ConnSession.hpp).
         return [
             new PoseidonDevice(
-                slug: 'aquario-sala',
-                nome: 'Aquário da Sala',
+                slug: 'aquario-quarto',
+                nome: 'Aquário do Quarto',
                 tipo: 'aquario',
                 status: 'online',
                 telemetria: ['temp_agua' => '25.4°C', 'umidade' => '78%', 'luz' => '6500K'],
-            ),
-            new PoseidonDevice(
-                slug: 'paludario-escritorio',
-                nome: 'Paludário do Escritório',
-                tipo: 'paludario',
-                status: 'online',
-                telemetria: ['temp_agua' => '24.8°C', 'umidade' => '82%', 'luz' => '6500K'],
-            ),
-            new PoseidonDevice(
-                slug: 'aquario-varanda',
-                nome: 'Aquário da Varanda',
-                tipo: 'aquario',
-                status: 'offline',
-                telemetria: ['temp_agua' => '--', 'umidade' => '--', 'luz' => '--'],
             ),
         ];
     }

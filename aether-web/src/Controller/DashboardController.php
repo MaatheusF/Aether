@@ -140,7 +140,7 @@ final class DashboardController extends AbstractController
             ],
             [
                 'nivel' => 'critico',
-                'dispositivo' => $nomes[1] ?? 'Poseidon',
+                'dispositivo' => $nomes[0] ?? 'Poseidon',
                 'mensagem' => 'Sem resposta do Core há mais de 5 minutos.',
             ],
         ];
