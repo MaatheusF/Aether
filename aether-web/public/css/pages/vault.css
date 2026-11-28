@@ -1,0 +1,137 @@
+/* ==========================================================================
+   pages/vault.css — módulo Vault (senhas guardadas)
+   Usa só tokens de base.css e peças de components.css (.btn, .back-link,
+   .empty-devices) -- nada daqui redefine esses dois.
+========================================================================== */
+
+.vault-busca { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.vault-busca input[type="search"] {
+    /* font-size/line-height explícitos -- ver nota igual em .vault-form
+       input logo abaixo, mesmo motivo. */
+    flex: 1; max-width: 360px; padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-family: var(--font-body); font-size: 14px; line-height: 1.4;
+}
+.vault-busca-limpar { color: var(--muted); font-size: 13px; }
+
+.vault-table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+
+.vault-row {
+    display: grid; grid-template-columns: 1.2fr 1.4fr 1fr 0.9fr;
+    gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.vault-row:last-child { border-bottom: none; }
+.vault-row-head {
+    background: var(--surface-2); font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+}
+
+/* font-size explícito: sem isso herdava os 16px do body, ficando maior que
+   o nome dos outros cards do sistema (ex: .device-name, 15px). */
+.vault-titulo { font-weight: 600; color: var(--text); font-size: 14px; }
+
+.vault-conta { display: flex; flex-direction: column; gap: 2px; color: var(--text-2); font-size: 12.5px; }
+.vault-email { color: var(--muted); font-size: 12px; }
+
+.vault-senha { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); }
+.vault-senha-valor { letter-spacing: .08em; word-break: break-all; font-size: 12.5px; }
+
+.vault-btn-mostrar {
+    padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: var(--surface-2); color: var(--text-2); font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.vault-btn-mostrar:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- ações da linha (editar/excluir como ícone) ---------- */
+.vault-acoes { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.vault-form-excluir { display: none; } /* só guarda o CSRF token; o botão visível é o ícone abaixo */
+
+.vault-icon-btn {
+    width: 30px; height: 30px; padding: 0; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text-2); cursor: pointer; text-decoration: none;
+    display: grid; place-items: center; flex: none; transition: border-color .15s ease, color .15s ease;
+}
+.vault-icon-btn svg { width: 15px; height: 15px; }
+.vault-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.vault-icon-btn.danger:hover { border-color: var(--danger); color: var(--text-danger); }
+
+/* mantidos por compatibilidade, caso algum lugar ainda use link de texto */
+.vault-link { background: none; border: none; padding: 0; color: var(--accent); font-size: 13px; cursor: pointer; text-decoration: none; }
+.vault-link-danger { color: var(--text-danger); }
+
+/* ---------- formulário de criar/editar (hoje só aberto dentro do modal) ---------- */
+.vault-form { max-width: 480px; display: flex; flex-direction: column; gap: 6px; }
+.vault-form label { margin-top: 10px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.vault-form input {
+    /* font-size/line-height explícitos: sem isso o input herdava o
+       body (16px / 1.65) e ficava maior que os demais campos do
+       sistema -- mesmo ajuste já feito em .vault-auth-card input. */
+    width: 100%; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-family: var(--font-body);
+    font-size: 14px; line-height: 1.4;
+}
+.vault-form input:focus-visible { border-color: var(--accent); outline-offset: 0; }
+.vault-form-senha { display: flex; gap: 8px; }
+.vault-form-senha input { flex: 1; }
+.vault-form .btn { align-self: flex-start; margin-top: 18px; }
+
+/* ---------- modal genérico (formulário de senha e confirmação de remoção) ----------
+   Mesma peça pros dois casos: o JS (vault.js) só troca o título e o
+   conteúdo de #vault-modal-body -- ver abrirModalComConteudo(). */
+.vault-modal-overlay {
+    position: fixed; inset: 0; z-index: 100; padding: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, #000 55%, transparent);
+}
+.vault-modal-overlay[hidden] { display: none; }
+.vault-modal {
+    position: relative; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 24px 26px; box-shadow: var(--shadow);
+}
+.vault-modal h3 { font-size: 16px; margin: 0 0 14px; padding-right: 26px; }
+.vault-modal .vault-form { max-width: none; }
+.vault-modal .vault-form .btn { align-self: stretch; justify-content: center; }
+
+.vault-modal-close {
+    position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; padding: 0;
+    border-radius: 6px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer;
+    display: grid; place-items: center;
+}
+.vault-modal-close:hover { background: var(--surface-2); color: var(--text); }
+.vault-modal-close svg { width: 16px; height: 16px; }
+
+.vault-modal-confirm p { font-size: 13px; color: var(--text-2); line-height: 1.5; margin: 0 0 18px; }
+.vault-modal-confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ---------- tela de reautenticação (step-up auth) ---------- */
+.vault-auth-wrap { display: flex; justify-content: center; padding-top: 64px; }
+.vault-auth-card {
+    width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 32px 28px; display: flex; flex-direction: column; gap: 4px;
+    box-shadow: var(--shadow);
+}
+.vault-auth-icon {
+    width: 44px; height: 44px; border-radius: 10px; margin-bottom: 16px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);
+    display: grid; place-items: center;
+}
+.vault-auth-icon svg { width: 22px; height: 22px; }
+.vault-auth-card h2 { font-size: 19px; margin: 0; }
+.vault-auth-sub { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 6px 0 18px; }
+.vault-auth-erro {
+    color: var(--text-danger); font-size: 13px; line-height: 1.4; margin: 0 0 14px;
+    padding: 9px 12px; border-radius: 6px; background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.vault-auth-card form { display: flex; flex-direction: column; gap: 6px; }
+.vault-auth-card label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.vault-auth-card input {
+    /* font-size/line-height explícitos: sem isso o input herdava o
+       body (16px / 1.65) e os pontos de senha ficavam enormes pro
+       tamanho do card. */
+    width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-family: var(--font-body);
+    font-size: 14px; line-height: 1.4; margin-bottom: 18px;
+}
+.vault-auth-card input:focus-visible { border-color: var(--accent); outline-offset: 0; }
+.vault-auth-card .btn { width: 100%; justify-content: center; }

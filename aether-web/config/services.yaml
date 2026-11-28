@@ -21,3 +21,10 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Vault (senhas guardadas) -- Web fala com a tabela de senhas só via essa
+    # API do Core, nunca via Doctrine direto (ver VaultApiClient).
+    App\Service\Vault\VaultApiClient:
+        arguments:
+            $baseUrl: '%env(CORE_API_BASE_URL)%'
+            $internalToken: '%env(CORE_INTERNAL_TOKEN)%'

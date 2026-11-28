@@ -4,6 +4,7 @@
 #include "../../common/HttpRequest.hpp"
 #include "../../controllers/core/StatusController.hpp"
 #include "../../controllers/modules/Horus/CameraController.hpp"
+#include "../../controllers/modules/Vault/VaultController.hpp"
 
 #include <string>
 
@@ -81,5 +82,6 @@ namespace Aether::Api
         private:
             StatusController m_statusController;  /**< Controller de status */
             CameraController m_cameraController;  /**< Controller de câmeras */
+            VaultController m_vaultController;    /**< Controller da Vault (senhas) */
     };
 }
