@@ -1,0 +1,43 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/formulario.html.twig — Novo/editar lançamento, versão de página
+   cheia (fallback sem JS / acesso direto pela URL). A versão normal é o
+   modal (ver formulario_modal.html.twig + public/js/components/modal.js),
+   aberto a partir dos links com atributo data-modal em finance/lista.html.twig.
+   Variáveis esperadas (ver FinanceController::novo/editar): lancamento,
+   categorias, error, valores, ano, mes
+========================================================================== #}
+
+{% block title %}{{ lancamento ? 'Editar lançamento' : 'Novo lançamento' }}{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>{{ lancamento ? 'Editar lançamento' : 'Novo lançamento' }}</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <a href="{{ path('app_finance', { ano: ano, mes: mes }) }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Voltar para os lançamentos
+    </a>
+
+    <div class="zone-card finance-form-card">
+        {% include 'finance/_lancamento_campos.html.twig' with {
+            formAction: lancamento ? path('app_finance_editar', { id: lancamento.id, ano: ano, mes: mes }) : path('app_finance_novo', { ano: ano, mes: mes }),
+            cancelMode: 'link',
+        } %}
+    </div>
+{% endblock %}

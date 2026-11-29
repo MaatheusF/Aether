@@ -43,6 +43,16 @@
 .view-tabs a:hover { border-color: var(--border-strong); color: var(--text); }
 .view-tabs a.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
+/* Em telas de celular, o flex-wrap normal deixa as abas desalinhadas --
+   cada botão tem a largura do próprio texto, então as quebras de linha não
+   batem (ex: "LANÇAMENTOS"+"BALANCETE" numa linha, "INDICADORES"+
+   "CATEGORIAS" na outra, com larguras diferentes). Vira uma grade de 2
+   colunas iguais, cada botão ocupando a célula inteira e texto centralizado. */
+@media (max-width: 640px) {
+  .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .view-tabs a { text-align: center; padding: 9px 6px; }
+}
+
 /* ---------- toggle (switch liga/desliga) ----------
    Classe aplicada pelo JS (public/js/services/atuador_control.js) é só
    um modificador no próprio botão: "toggle on" | "toggle off" | "toggle
@@ -107,4 +117,46 @@
 }
 @media (max-width: 520px) {
   .devices { grid-template-columns: 1fr; }
+}
+
+/* ---------- modal genérico (público/js/components/modal.js) ----------
+   Overlay fixo + card central. O #modal-root fica vazio e escondido em
+   layout/app_base.html.twig; o JS injeta o fragmento (ex.: finance/
+   formulario_modal.html.twig) dentro de .modal e alterna a classe .open. */
+.modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 8, 10, .6);
+    opacity: 0; pointer-events: none;
+    transition: opacity .15s ease;
+    padding: 20px;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal-overlay .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    width: 100%; max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+    transform: translateY(10px) scale(.98);
+    transition: transform .15s ease;
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.modal-head h2 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.modal-close-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px; border: 1px solid transparent;
+    background: transparent; color: var(--text-2); cursor: pointer; flex: none;
+    transition: border-color .15s ease, color .15s ease;
+}
+.modal-close-btn svg { width: 16px; height: 16px; }
+.modal-close-btn:hover { border-color: var(--border); color: var(--text); }
+.modal-body { padding: 20px; }
+.modal-body .finance-form-card,
+.modal-body .zone-card { padding: 0; border: none; background: none; }
+@media (max-width: 600px) {
+    .modal-overlay { padding: 10px; }
+    .modal-overlay .modal { max-height: calc(100vh - 20px); }
 }

@@ -1,0 +1,95 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/categorias.html.twig — Categorias do módulo Finanças
+   Variáveis esperadas (ver FinanceCategoryController): receitas, despesas,
+   error
+========================================================================== #}
+
+{% block title %}Categorias · Finanças{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>Categorias</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="view-tabs">
+        <a href="{{ path('app_finance') }}">Lançamentos</a>
+        <a href="{{ path('app_finance_balancete') }}">Balancete</a>
+        <a href="{{ path('app_finance_indicadores') }}">Indicadores</a>
+        <a href="{{ path('app_finance_categorias') }}" class="on">Categorias</a>
+        <a href="{{ path('app_finance_recorrencias') }}">Recorrências</a>
+        <a href="{{ path('app_finance_salario') }}">Salário padrão</a>
+    </div>
+
+    {% if error %}
+        <div class="status-banner alert">{{ error }}</div>
+    {% endif %}
+
+    <div class="finance-categorias-grid">
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Receita</span></div>
+            <div class="zone-card">
+                {% for categoria in receitas %}
+                    <form method="post" action="{{ path('app_finance_categoria_editar', { id: categoria.id }) }}" class="finance-categoria-row">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+                        <input type="text" name="name" value="{{ categoria.name }}" class="finance-categoria-nome">
+                        <span class="finance-categoria-budget-label">Sem orçamento</span>
+                        <button type="submit" class="btn">Salvar</button>
+                        <button type="submit" formaction="{{ path('app_finance_categoria_excluir', { id: categoria.id }) }}" class="finance-icon-btn danger" onclick="return confirm('Excluir categoria &quot;{{ categoria.name }}&quot;?');" aria-label="Excluir">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="finance-hint">Nenhuma categoria de receita ainda.</p>
+                {% endfor %}
+
+                <form method="post" action="{{ path('app_finance_categoria_novo') }}" class="finance-categoria-nova">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+                    <input type="hidden" name="type" value="income">
+                    <input type="text" name="name" placeholder="Nova categoria de receita…" required>
+                    <button type="submit" class="btn">Adicionar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Despesa</span></div>
+            <div class="zone-card">
+                {% for categoria in despesas %}
+                    <form method="post" action="{{ path('app_finance_categoria_editar', { id: categoria.id }) }}" class="finance-categoria-row">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+                        <input type="text" name="name" value="{{ categoria.name }}" class="finance-categoria-nome">
+                        <input type="text" inputmode="decimal" name="budget_limit" value="{{ categoria.budgetLimit ?? '' }}" placeholder="Teto mensal (opcional)" class="finance-categoria-budget">
+                        <button type="submit" class="btn">Salvar</button>
+                        <button type="submit" formaction="{{ path('app_finance_categoria_excluir', { id: categoria.id }) }}" class="finance-icon-btn danger" onclick="return confirm('Excluir categoria &quot;{{ categoria.name }}&quot;?');" aria-label="Excluir">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="finance-hint">Nenhuma categoria de despesa ainda.</p>
+                {% endfor %}
+
+                <form method="post" action="{{ path('app_finance_categoria_novo') }}" class="finance-categoria-nova">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+                    <input type="hidden" name="type" value="expense">
+                    <input type="text" name="name" placeholder="Nova categoria de despesa…" required>
+                    <button type="submit" class="btn">Adicionar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

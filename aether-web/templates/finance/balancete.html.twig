@@ -1,0 +1,105 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/balancete.html.twig — Extrato de conferência do mês (módulo
+   Finanças). Ver docs/finance/SCOPE.md § Balancete. Variáveis esperadas
+   (ver FinanceBalanceteController): entradas, saidas, resumo, ano, mes,
+   nomeMes, referencia, anterior, proximo
+========================================================================== #}
+
+{% block title %}Balancete · Finanças{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>Balancete</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="view-tabs">
+        <a href="{{ path('app_finance', { ano: ano, mes: mes }) }}">Lançamentos</a>
+        <a href="{{ path('app_finance_balancete', { ano: ano, mes: mes }) }}" class="on">Balancete</a>
+        <a href="{{ path('app_finance_indicadores', { ano: ano, mes: mes }) }}">Indicadores</a>
+        <a href="{{ path('app_finance_categorias') }}">Categorias</a>
+        <a href="{{ path('app_finance_recorrencias') }}">Recorrências</a>
+        <a href="{{ path('app_finance_salario') }}">Salário padrão</a>
+    </div>
+
+    <div class="finance-month-nav">
+        <a href="{{ path('app_finance_balancete', { ano: anterior.format('Y'), mes: anterior.format('n') }) }}" class="btn finance-nav-btn" aria-label="Mês anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <span class="finance-month-label">{{ nomeMes }} de {{ ano }}</span>
+        <a href="{{ path('app_finance_balancete', { ano: proximo.format('Y'), mes: proximo.format('n') }) }}" class="btn finance-nav-btn" aria-label="Próximo mês">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
+    </div>
+
+    <div class="zone-card finance-balancete-saldo">
+        <span class="eyebrow">Saldo final do mês</span>
+        <b class="num finance-summary-value {{ resumo.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ resumo.balance|number_format(2, ',', '.') }}</b>
+    </div>
+
+    <div class="finance-balancete-grid">
+        <div class="zone">
+            <div class="zone-head">
+                <span class="eyebrow">Entradas</span>
+                <span class="num text-ok finance-balancete-head-total">R$ {{ resumo.income|number_format(2, ',', '.') }}</span>
+            </div>
+            <div class="zone-card finance-balancete-col">
+                {% for lancamento in entradas %}
+                    <div class="finance-balancete-item">
+                        <span class="finance-balancete-icon ok">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                        </span>
+                        <span class="finance-data">{{ lancamento.referenceDate|date('d/m') }}</span>
+                        <span class="finance-balancete-descricao">{{ lancamento.description }}</span>
+                        <span class="num text-ok">R$ {{ lancamento.amount|number_format(2, ',', '.') }}</span>
+                    </div>
+                {% else %}
+                    <p class="finance-hint">Nenhuma entrada neste mês.</p>
+                {% endfor %}
+                <div class="finance-balancete-subtotal">
+                    <span>Subtotal de entradas</span>
+                    <span class="num text-ok">R$ {{ resumo.income|number_format(2, ',', '.') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head">
+                <span class="eyebrow">Saídas</span>
+                <span class="num text-danger finance-balancete-head-total">R$ {{ resumo.expense|number_format(2, ',', '.') }}</span>
+            </div>
+            <div class="zone-card finance-balancete-col">
+                {% for lancamento in saidas %}
+                    <div class="finance-balancete-item">
+                        <span class="finance-balancete-icon danger">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                        </span>
+                        <span class="finance-data">{{ lancamento.referenceDate|date('d/m') }}</span>
+                        <span class="finance-balancete-descricao">{{ lancamento.description }}</span>
+                        <span class="num text-danger">R$ {{ lancamento.amount|number_format(2, ',', '.') }}</span>
+                    </div>
+                {% else %}
+                    <p class="finance-hint">Nenhuma saída neste mês.</p>
+                {% endfor %}
+                <div class="finance-balancete-subtotal">
+                    <span>Subtotal de saídas</span>
+                    <span class="num text-danger">R$ {{ resumo.expense|number_format(2, ',', '.') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

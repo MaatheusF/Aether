@@ -1,0 +1,41 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/parcelamento_novo.html.twig — Nova compra parcelada, versão de
+   página cheia (fallback sem JS / acesso direto pela URL). A versão normal
+   é o modal (ver parcelamento_novo_modal.html.twig +
+   public/js/components/modal.js), aberto a partir do link "+ Parcelamento"
+   com atributo data-modal em finance/lista.html.twig.
+   Variáveis esperadas (ver FinanceInstallmentController::novo): categorias,
+   error, valores
+========================================================================== #}
+
+{% block title %}Nova compra parcelada{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>Nova compra parcelada</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <a href="{{ path('app_finance') }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Voltar para os lançamentos
+    </a>
+
+    <div class="zone-card finance-form-card">
+        {% include 'finance/_parcelamento_campos.html.twig' with { cancelMode: 'link' } %}
+    </div>
+{% endblock %}

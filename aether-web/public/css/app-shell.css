@@ -59,8 +59,25 @@
   .rail { position: fixed; top: 0; left: 0; z-index: 50; transform: translateX(-100%); transition: transform .22s ease; box-shadow: 0 0 0 1px var(--border), 0 20px 40px rgba(0,0,0,.25); }
   .rail.open { transform: translateX(0); }
   .rail-toggle-btn { display: inline-flex; }
-  .bar { padding: 0 16px; gap: 10px; }
-  .bar-title h1 { font-size: 16px; }
+  .bar { padding: 0 16px; gap: 8px; }
+  .bar-title { min-width: 0; }
+  .bar-title h1 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
   .sync-note { display: none; }
   .content { padding: 18px; }
+
+  /* Botões de ação na barra (ex.: "+ Novo lançamento") não encolhiam por
+     padrão do flexbox (min-width:auto) e estouravam a tela em telas
+     estreitas -- agora truncam com reticências em vez de quebrar o layout.
+     Em telas bem estreitas (ver breakpoint abaixo) eles somem da barra de
+     vez, porque mesmo truncados espremiam demais o título. */
+  .bar .btn { flex: none; min-width: 0; max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 10px; font-size: 12.5px; }
+  .bar .theme-toggle { flex: none; }
+}
+
+@media (max-width: 640px) {
+  /* Com o título + hamburguer + alternador de tema já disputando espaço, 2
+     botões de texto na barra não cabem nem truncados -- cada página que
+     precisa dessas ações mostra uma versão de largura cheia abaixo da
+     barra (ex.: .finance-mobile-actions), então aqui elas somem. */
+  .bar .bar-action-btn { display: none; }
 }

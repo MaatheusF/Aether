@@ -1,0 +1,20 @@
+{# ==========================================================================
+   finance/formulario_modal.html.twig — Novo/editar lançamento, fragmento
+   servido pra dentro do modal genérico (ver public/js/components/modal.js).
+   NÃO estende o layout -- é injetado direto em #modal-root pelo fetch().
+   Servido quando a requisição chega com o header X-Modal: 1 (ver
+   FinanceController::ehRequisicaoModal). Mesmas variáveis de
+   formulario.html.twig.
+========================================================================== #}
+<div class="modal-head">
+    <h2>{{ lancamento ? 'Editar lançamento' : 'Novo lançamento' }}</h2>
+    <button type="button" class="modal-close-btn" data-modal-close aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+</div>
+<div class="modal-body">
+    {% include 'finance/_lancamento_campos.html.twig' with {
+        formAction: lancamento ? path('app_finance_editar', { id: lancamento.id, ano: ano, mes: mes }) : path('app_finance_novo', { ano: ano, mes: mes }),
+        cancelMode: 'modal',
+    } %}
+</div>

@@ -1,0 +1,55 @@
+{# ==========================================================================
+   finance/_lancamento_campos.html.twig — Campos do form de lançamento,
+   compartilhados entre a tela cheia (formulario.html.twig) e o modal
+   (formulario_modal.html.twig). Variáveis esperadas: lancamento, categorias,
+   error, valores, ano, mes, formAction, cancelMode ('link'|'modal').
+========================================================================== #}
+{% if error %}
+    <div class="status-banner alert">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="{{ formAction }}" class="finance-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+    <label class="finance-field">
+        <span>Categoria</span>
+        <select name="category_id" required>
+            <option value="">Selecione…</option>
+            {% for categoria in categorias %}
+                <option value="{{ categoria.id }}" {{ valores.category_id|default(null) == categoria.id ? 'selected' : '' }}>
+                    {{ categoria.name }} ({{ categoria.type.value == 'income' ? 'renda' : 'despesa' }})
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label class="finance-field">
+        <span>Descrição</span>
+        <input type="text" name="description" value="{{ valores.description|default('') }}" placeholder="Ex: Supermercado, Aluguel…" required>
+    </label>
+
+    <div class="finance-field-row">
+        <label class="finance-field">
+            <span>Valor (R$)</span>
+            <input type="text" inputmode="decimal" name="amount" value="{{ valores.amount|default('') }}" placeholder="0,00" required>
+        </label>
+
+        <label class="finance-field">
+            <span>Data de referência</span>
+            <input type="date" name="reference_date" value="{{ valores.reference_date|default('') }}" required>
+        </label>
+    </div>
+
+    {% if categorias is empty %}
+        <p class="finance-hint">Você ainda não tem categorias cadastradas. <a href="{{ path('app_finance_categorias') }}">Criar uma categoria</a> antes de lançar.</p>
+    {% endif %}
+
+    <div class="finance-form-actions">
+        <button type="submit" class="btn btn-primary">{{ lancamento ? 'Salvar alterações' : 'Adicionar lançamento' }}</button>
+        {% if cancelMode == 'modal' %}
+            <button type="button" class="btn" data-modal-close>Cancelar</button>
+        {% else %}
+            <a href="{{ path('app_finance', { ano: ano, mes: mes }) }}" class="btn">Cancelar</a>
+        {% endif %}
+    </div>
+</form>

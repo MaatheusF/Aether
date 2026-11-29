@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Aether — finance.css
+   Módulo Finanças: lançamentos, categorias, recorrências e salário padrão.
+   Depende dos tokens de base.css e dos componentes de components.css
+   (.btn, .pill, .zone/.zone-card, .view-tabs, .back-link, .eyebrow, .num),
+   carregados antes em layout/app_base.html.twig.
+   ========================================================================== */
+
+/* ---------- variantes de texto semântico (faltam em base.css) ---------- */
+.text-ok { color: var(--text-ok); }
+.text-danger { color: var(--text-danger); }
+
+/* ---------- navegação de mês ---------- */
+.finance-month-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.finance-nav-btn { width: 36px; height: 36px; padding: 0; flex: none; }
+.finance-month-label { font-family: var(--font-display); font-weight: 700; font-size: 16px; min-width: 160px; text-align: center; }
+
+/* ---------- alternador mensal/anual (indicadores) -- classe própria, não
+   reaproveita .finance-month-nav pra não herdar o tamanho fixo das setas ---------- */
+.finance-period-toggle { display: flex; gap: 10px; margin-bottom: 20px; }
+.finance-period-toggle .btn { padding: 8px 18px; }
+
+/* ---------- ações que saem da barra superior no celular (ver
+   app-shell.css § .bar-action-btn) e reaparecem aqui, de largura cheia ---------- */
+.finance-mobile-actions { display: none; }
+
+/* ---------- resumo do mês ---------- */
+.finance-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.finance-summary-card { display: flex; flex-direction: column; gap: 6px; }
+.finance-summary-value { font-size: 20px; }
+
+/* ---------- tabela de lançamentos ---------- */
+.finance-table { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.finance-row { display: grid; grid-template-columns: 70px 1fr 140px 120px 130px; align-items: center; gap: 12px; padding: 9px 16px; background: var(--surface); font-size: 13.5px; }
+.finance-row-head { background: var(--surface-2); font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.finance-data { font-family: var(--font-mono); font-size: 13px; color: var(--text-2); }
+.finance-descricao { font-weight: 500; }
+.finance-valor { font-size: 14px; white-space: nowrap; }
+.finance-status { display: flex; }
+.finance-acoes { display: flex; gap: 6px; justify-content: flex-end; }
+.finance-acoes form { display: contents; }
+
+/* ---------- tabela de modelos de recorrência (linhas viram formulários) ---------- */
+.finance-table-recorrencia .finance-row { grid-template-columns: 1.4fr 1fr 130px 70px 60px 110px; }
+.finance-table-recorrencia .finance-row-head { grid-template-columns: 1.4fr 1fr 130px 70px 60px 110px; }
+.finance-dia-input { width: 100%; }
+/* Inputs/select dentro das linhas de recorrência não tinham estilo próprio
+   (só herdavam a aparência padrão do navegador) -- ficavam brancos sobre o
+   tema escuro. Usa a mesma aparência dos outros campos do módulo. */
+.finance-table-recorrencia .finance-row input[type="text"],
+.finance-table-recorrencia .finance-row input[type="number"],
+.finance-table-recorrencia .finance-row select {
+    font-family: var(--font-body); font-size: 13px; line-height: 1.3; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; width: 100%; min-width: 0;
+}
+.finance-table-recorrencia .finance-row input[type="text"]:focus,
+.finance-table-recorrencia .finance-row input[type="number"]:focus,
+.finance-table-recorrencia .finance-row select:focus { outline: none; border-color: var(--accent); }
+.finance-table-recorrencia .finance-row input[type="checkbox"] {
+    width: 17px; height: 17px; accent-color: var(--accent); justify-self: center;
+}
+/* No desktop o checkbox fica sozinho na própria coluna da grade e o rótulo
+   "Ativo" é redundante (cabeçalho já diz o que é); no celular as colunas
+   viram áreas nomeadas e o rótulo ajuda a identificar o campo. */
+.finance-rec-ativo { display: flex; align-items: center; gap: 6px; justify-self: center; }
+.finance-rec-ativo-texto { display: none; font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+
+/* ---------- botão de ícone (ações da linha) ---------- */
+.finance-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; padding: 0; flex: none; transition: border-color .15s ease, color .15s ease; }
+.finance-icon-btn svg { width: 14px; height: 14px; }
+.finance-icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.finance-icon-btn.ok:hover { border-color: var(--ok); color: var(--text-ok); }
+.finance-icon-btn.danger:hover { border-color: var(--danger); color: var(--text-danger); }
+
+/* ---------- formulários (novo lançamento, nova recorrência, salário) ---------- */
+.finance-form-card { max-width: 560px; }
+.finance-form { display: flex; flex-direction: column; gap: 16px; }
+.finance-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-2); }
+.finance-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.finance-field input, .finance-field select {
+    font-family: var(--font-body); font-size: 14px; line-height: 1.4; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px 12px;
+}
+.finance-field input:focus, .finance-field select:focus { outline: none; border-color: var(--accent); }
+.finance-form-actions { display: flex; gap: 10px; margin-top: 4px; }
+.finance-hint { font-size: 13px; color: var(--muted); margin: 12px 0; }
+
+/* ---------- categorias (grid duas colunas: receita / despesa) ---------- */
+.finance-categorias-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.finance-categoria-row, .finance-categoria-nova { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.finance-categoria-nova { border-bottom: none; padding-top: 12px; }
+.finance-categoria-nome { flex: 1 1 auto; min-width: 0; }
+.finance-categoria-budget, .finance-categoria-budget-label { width: 150px; flex: none; }
+.finance-categoria-budget-label { font-size: 12px; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; }
+.finance-categoria-row input[type="text"], .finance-categoria-nova input[type="text"] {
+    font-family: var(--font-body); font-size: 14px; line-height: 1.4; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 10px;
+}
+
+/* ---------- link de parcela (lista de lançamentos -> detalhe do parcelamento) ---------- */
+.finance-parcela-link { margin-left: 4px; color: var(--muted); text-decoration: none; font-size: 12px; }
+.finance-parcela-link:hover { color: var(--accent); }
+
+/* ---------- balancete (duas colunas: entradas / saídas) ---------- */
+.finance-balancete-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.finance-balancete-col { display: flex; flex-direction: column; gap: 2px; }
+.finance-balancete-head-total { font-size: 13px; }
+.finance-balancete-item { display: grid; grid-template-columns: 22px 42px 1fr auto; align-items: center; gap: 8px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.finance-balancete-descricao { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finance-balancete-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.finance-balancete-icon svg { width: 12px; height: 12px; }
+.finance-balancete-icon.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--text-ok); }
+.finance-balancete-icon.danger { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--text-danger); }
+.finance-balancete-subtotal { display: flex; justify-content: space-between; font-weight: 600; padding-top: 12px; margin-top: 6px; border-top: 1px solid var(--border-strong); }
+.finance-balancete-saldo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+
+/* ---------- grid de status (planejada/paga/atrasada/cancelada) ---------- */
+.finance-status-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.finance-status-grid > div { display: flex; flex-direction: column; gap: 4px; }
+.finance-status-grid b { font-size: 20px; }
+
+/* ---------- barra horizontal (despesas por categoria vs. orçamento) ---------- */
+.finance-bar-row { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 10px; padding: 5px 0; font-size: 12.5px; }
+.finance-bar-label { display: flex; align-items: center; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.finance-bar-track { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.finance-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+.finance-bar-fill.danger { background: var(--danger); }
+.finance-bar-value { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+
+/* ---------- pontinho de cor da legenda (donut e evolução anual) ---------- */
+.finance-legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; flex: none; }
+
+/* ---------- donut de categorias (CSS puro, conic-gradient()) ---------- */
+.finance-categoria-chart { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.finance-donut { position: relative; width: 148px; height: 148px; border-radius: 50%; flex: none; margin: 0 auto; }
+.finance-donut-centro {
+    position: absolute; inset: 22px; border-radius: 50%; background: var(--surface);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.finance-donut-centro .num { font-size: 14px; }
+.finance-donut-legend { flex: 1 1 260px; min-width: 220px; display: flex; flex-direction: column; }
+
+/* ---------- barras verticais (evolução de saldo / mês a mês) ---------- */
+.finance-evolucao { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding-top: 10px; }
+.finance-evolucao-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.finance-evolucao-valor { font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
+.finance-evolucao-duas-linhas { display: flex; flex-direction: column; align-items: center; gap: 0; font-family: var(--font-mono); font-size: 8.5px; line-height: 1.35; white-space: nowrap; }
+.finance-evolucao-bar-wrap { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; }
+.finance-evolucao-bar-wrap-dupla .finance-evolucao-bar { width: 40%; }
+.finance-evolucao-bar { width: 60%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--accent); }
+.finance-evolucao-bar.ok { background: var(--ok); }
+.finance-evolucao-bar.danger { background: var(--danger); }
+.finance-evolucao-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+.finance-evolucao-legenda { display: flex; gap: 20px; margin-top: 14px; font-size: 12px; color: var(--text-2); }
+.finance-evolucao-legenda span { display: inline-flex; align-items: center; }
+
+@media (max-width: 900px) {
+    .finance-balancete-grid { grid-template-columns: 1fr; }
+    .finance-status-grid { grid-template-columns: repeat(2, 1fr); }
+    .finance-bar-row { grid-template-columns: 1fr; gap: 4px; }
+    .finance-categoria-chart { justify-content: center; }
+    .finance-donut-legend { min-width: 0; width: 100%; }
+
+    .finance-row, .finance-row-head, .finance-table-recorrencia .finance-row, .finance-table-recorrencia .finance-row-head {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+    .finance-row-head { display: none; }
+    .finance-acoes { justify-content: flex-start; }
+    .finance-categorias-grid { grid-template-columns: 1fr; }
+    .finance-field-row { grid-template-columns: 1fr; }
+    .finance-summary { grid-template-columns: 1fr; }
+    .finance-period-toggle .btn { flex: 1; text-align: center; }
+}
+
+/* ---------- telas de celular ---------- */
+@media (max-width: 640px) {
+    /* Gráfico de evolução não tem como espremer 12 colunas num espaço tão
+       estreito sem virar ilegível -- vira rolável horizontalmente. */
+    .finance-evolucao { overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; }
+    .finance-evolucao-col { flex: none; width: 42px; }
+    .finance-donut { width: 120px; height: 120px; }
+    .finance-donut-centro { inset: 16px; }
+    .finance-donut-centro .num { font-size: 12px; }
+
+    /* Linha de categoria (nome + orçamento + salvar + excluir, tudo numa
+       linha só) não cabia de jeito nenhum num celular -- o nome ficava
+       espremido a quase nada. Nome vai pra linha própria, resto embaixo. */
+    .finance-categoria-row, .finance-categoria-nova { flex-wrap: wrap; row-gap: 8px; }
+    .finance-categoria-nome, .finance-categoria-nova input[type="text"] { flex: 1 1 100%; }
+    /* O rótulo "Sem orçamento" (receita) também tinha largura fixa de 150px
+       -- junto com o Salvar e o excluir, isso ainda não cabia numa linha só
+       e quebrava de novo. Os dois (campo de orçamento e rótulo) ficam
+       flexíveis, e botão/excluir não encolhem. */
+    .finance-categoria-budget, .finance-categoria-budget-label { width: auto; flex: 1 1 auto; }
+    .finance-categoria-row .btn, .finance-categoria-nova .btn, .finance-categoria-row .finance-icon-btn { flex: none; }
+
+    /* ---------- recorrências: linha vira uma grade compacta de 2 colunas
+       em vez de empilhar os 6 campos um embaixo do outro ---------- */
+    .finance-table-recorrencia .finance-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "desc desc"
+            "cat cat"
+            "valor dia"
+            "ativo acoes";
+        gap: 8px;
+        padding: 12px 14px;
+    }
+    .finance-table-recorrencia .finance-row input[name="description"] { grid-area: desc; }
+    .finance-table-recorrencia .finance-row select[name="category_id"] { grid-area: cat; }
+    .finance-table-recorrencia .finance-row input[name="default_amount"] { grid-area: valor; }
+    .finance-table-recorrencia .finance-row input[name="day_of_month"] { grid-area: dia; }
+    .finance-table-recorrencia .finance-row .finance-rec-ativo { grid-area: ativo; justify-self: start; }
+    .finance-table-recorrencia .finance-row .finance-acoes { grid-area: acoes; justify-self: end; }
+    .finance-rec-ativo-texto { display: inline; }
+
+    /* ---------- lançamentos: data+descrição numa linha, valor+status+ações
+       agrupados lateralmente na linha de baixo, em vez de 4-5 linhas soltas ---------- */
+    .finance-row {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+            "data desc desc"
+            "valor status acoes";
+        gap: 4px 10px;
+        padding: 10px 14px;
+    }
+    .finance-data { grid-area: data; }
+    .finance-descricao { grid-area: desc; }
+    .finance-valor { grid-area: valor; justify-self: start; }
+    .finance-status { grid-area: status; justify-self: center; }
+    .finance-acoes { grid-area: acoes; justify-self: end; flex-wrap: wrap; }
+
+    /* Botões de ação que somem da barra superior nesse tamanho (ver
+       app-shell.css § .bar-action-btn) reaparecem aqui, abaixo das abas. */
+    .finance-mobile-actions { display: flex; gap: 8px; margin-bottom: 20px; }
+    .finance-mobile-actions .btn { flex: 1; justify-content: center; }
+}

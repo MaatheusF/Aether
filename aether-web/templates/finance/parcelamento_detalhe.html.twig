@@ -1,0 +1,72 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/parcelamento_detalhe.html.twig — Parcelas de uma compra
+   parcelada. Variáveis esperadas (ver FinanceInstallmentController::
+   detalhe): grupo, parcelas
+========================================================================== #}
+
+{% block title %}{{ grupo.description }} · Parcelamento{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças · Parcelamento</p>
+            <h1>{{ grupo.description }}</h1>
+        </div>
+        <form method="post" action="{{ path('app_finance_parcelamento_excluir', { id: grupo.id }) }}" onsubmit="return confirm('Excluir este parcelamento e todas as {{ grupo.totalInstallments }} parcelas?');">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+            <button type="submit" class="btn">Excluir parcelamento</button>
+        </form>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <a href="{{ path('app_finance') }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Voltar para os lançamentos
+    </a>
+
+    <p class="finance-hint">{{ grupo.totalInstallments }} parcelas, criadas em {{ grupo.createdAt|date('d/m/Y') }}.</p>
+
+    <div class="finance-table">
+        <div class="finance-row finance-row-head">
+            <span>Parcela</span>
+            <span>Data</span>
+            <span>Valor</span>
+            <span>Status</span>
+            <span></span>
+        </div>
+        {% for parcela in parcelas %}
+            <div class="finance-row">
+                <span class="finance-descricao">{{ parcela.installmentNumber }}/{{ grupo.totalInstallments }}</span>
+                <span class="finance-data">{{ parcela.referenceDate|date('d/m/Y') }}</span>
+                <span class="finance-valor num text-danger">R$ {{ parcela.amount|number_format(2, ',', '.') }}</span>
+                <span class="finance-status">
+                    {% if parcela.status.value == 'paid' %}
+                        <span class="pill online">Paga</span>
+                    {% elseif parcela.status.value == 'cancelled' %}
+                        <span class="pill">Cancelada</span>
+                    {% elseif parcela.isOverdue() %}
+                        <span class="pill alert">Atrasada</span>
+                    {% else %}
+                        <span class="pill pending">Planejada</span>
+                    {% endif %}
+                </span>
+                <span class="finance-acoes">
+                    <a href="{{ path('app_finance_editar', { id: parcela.id }) }}" class="finance-icon-btn" data-modal aria-label="Editar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </a>
+                </span>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

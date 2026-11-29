@@ -1,0 +1,208 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/indicadores.html.twig — Indicadores e gráficos (módulo
+   Finanças). Ver docs/finance/SCOPE.md § Indicadores e gráficos. Donut de
+   categorias em CSS puro (conic-gradient()), barras também em CSS puro (sem
+   lib de gráfico). Variáveis variam por `periodo` ('mensal' | 'anual') --
+   ver FinanceIndicatorController.
+========================================================================== #}
+
+{% block title %}Indicadores · Finanças{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>Indicadores</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="view-tabs">
+        <a href="{{ path('app_finance', periodo == 'mensal' ? { ano: ano, mes: mes } : { ano: ano }) }}">Lançamentos</a>
+        <a href="{{ path('app_finance_balancete', periodo == 'mensal' ? { ano: ano, mes: mes } : { ano: ano }) }}">Balancete</a>
+        <a href="{{ path('app_finance_indicadores', periodo == 'mensal' ? { ano: ano, mes: mes } : { ano: ano }) }}" class="on">Indicadores</a>
+        <a href="{{ path('app_finance_categorias') }}">Categorias</a>
+        <a href="{{ path('app_finance_recorrencias') }}">Recorrências</a>
+        <a href="{{ path('app_finance_salario') }}">Salário padrão</a>
+    </div>
+
+    <div class="finance-period-toggle">
+        <a href="{{ path('app_finance_indicadores', { periodo: 'mensal', ano: ano, mes: mes }) }}" class="btn {{ periodo == 'mensal' ? 'btn-primary' : '' }}">Mensal</a>
+        <a href="{{ path('app_finance_indicadores', { periodo: 'anual', ano: ano, mes: mes }) }}" class="btn {{ periodo == 'anual' ? 'btn-primary' : '' }}">Anual</a>
+    </div>
+
+    {% if periodo == 'mensal' %}
+        <div class="finance-month-nav">
+            <a href="{{ path('app_finance_indicadores', { ano: anterior.format('Y'), mes: anterior.format('n') }) }}" class="btn finance-nav-btn" aria-label="Mês anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </a>
+            <span class="finance-month-label">{{ nomeMes }} de {{ ano }}</span>
+            <a href="{{ path('app_finance_indicadores', { ano: proximo.format('Y'), mes: proximo.format('n') }) }}" class="btn finance-nav-btn" aria-label="Próximo mês">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+        </div>
+
+        <div class="finance-summary">
+            <div class="zone-card finance-summary-card">
+                <span class="eyebrow">Saldo já realizado</span>
+                <b class="num finance-summary-value {{ realizado.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ realizado.balance|number_format(2, ',', '.') }}</b>
+                <span class="finance-hint" style="margin:0;">Só o que já foi pago/recebido</span>
+            </div>
+            <div class="zone-card finance-summary-card">
+                <span class="eyebrow">Saldo projetado</span>
+                <b class="num finance-summary-value {{ resumo.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ resumo.balance|number_format(2, ',', '.') }}</b>
+                <span class="finance-hint" style="margin:0;">Incluindo o que ainda está planejado</span>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Planejada vs. paga vs. atrasada</span></div>
+            <div class="zone-card finance-status-grid">
+                <div><span class="eyebrow">Planejada</span><b class="num">{{ status.counts.planned }}</b><span class="finance-hint" style="margin:0;">R$ {{ status.totals.planned|number_format(2, ',', '.') }}</span></div>
+                <div><span class="eyebrow">Paga</span><b class="num text-ok">{{ status.counts.paid }}</b><span class="finance-hint" style="margin:0;">R$ {{ status.totals.paid|number_format(2, ',', '.') }}</span></div>
+                <div><span class="eyebrow">Atrasada</span><b class="num text-danger">{{ status.counts.overdue }}</b><span class="finance-hint" style="margin:0;">R$ {{ status.totals.overdue|number_format(2, ',', '.') }}</span></div>
+                <div><span class="eyebrow">Cancelada</span><b class="num">{{ status.counts.cancelled }}</b><span class="finance-hint" style="margin:0;">R$ {{ status.totals.cancelled|number_format(2, ',', '.') }}</span></div>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Despesas por categoria</span></div>
+            <div class="zone-card finance-categoria-chart">
+                {% if donut.gradiente %}
+                    <div class="finance-donut" style="background: conic-gradient({{ donut.gradiente|raw }});">
+                        <div class="finance-donut-centro">
+                            <span class="finance-hint" style="margin:0;">Total</span>
+                            <b class="num">R$ {{ resumo.expense|number_format(0, ',', '.') }}</b>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="finance-hint">Nenhuma despesa neste mês.</p>
+                {% endif %}
+                <div class="finance-donut-legend">
+                    {% for linha in donut.linhas %}
+                        <div class="finance-bar-row">
+                            <span class="finance-bar-label"><i class="finance-legend-dot" style="background: {{ linha.cor }};"></i>{{ linha.nome }}</span>
+                            <div class="finance-bar-track">
+                                <div class="finance-bar-fill {{ linha.estourou ? 'danger' : '' }}" style="width: {{ linha.percentual ?? linha.fatiaPercentual }}%; {{ linha.estourou ? '' : 'background:' ~ linha.cor ~ ';' }}"></div>
+                            </div>
+                            <span class="finance-bar-value">
+                                R$ {{ linha.total|number_format(2, ',', '.') }}
+                                {% if linha.limite %}<span class="finance-hint" style="margin:0;">/ R$ {{ linha.limite|number_format(2, ',', '.') }}</span>{% endif %}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Evolução — últimos 6 meses</span></div>
+            <div class="zone-card finance-evolucao">
+                {% for ponto in evolucao %}
+                    <div class="finance-evolucao-col">
+                        <span class="finance-evolucao-valor {{ ponto.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ ponto.balance|number_format(0, ',', '.') }}</span>
+                        <div class="finance-evolucao-bar-wrap">
+                            <div class="finance-evolucao-bar {{ ponto.balance >= 0 ? 'ok' : 'danger' }}" style="height: {{ maiorAbsoluto > 0 ? (ponto.balance|abs / maiorAbsoluto * 100) : 0 }}%;"></div>
+                        </div>
+                        <span class="finance-evolucao-label">{{ ponto.label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="finance-month-nav">
+            <a href="{{ path('app_finance_indicadores', { periodo: 'anual', ano: ano - 1 }) }}" class="btn finance-nav-btn" aria-label="Ano anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </a>
+            <span class="finance-month-label">{{ ano }}</span>
+            <a href="{{ path('app_finance_indicadores', { periodo: 'anual', ano: ano + 1 }) }}" class="btn finance-nav-btn" aria-label="Próximo ano">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+        </div>
+
+        <div class="finance-summary">
+            <div class="zone-card finance-summary-card">
+                <span class="eyebrow">Receita do ano</span>
+                <b class="num finance-summary-value text-ok">R$ {{ resumo.income|number_format(2, ',', '.') }}</b>
+            </div>
+            <div class="zone-card finance-summary-card">
+                <span class="eyebrow">Despesa do ano</span>
+                <b class="num finance-summary-value text-danger">R$ {{ resumo.expense|number_format(2, ',', '.') }}</b>
+            </div>
+            <div class="zone-card finance-summary-card">
+                <span class="eyebrow">Saldo do ano</span>
+                <b class="num finance-summary-value {{ resumo.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ resumo.balance|number_format(2, ',', '.') }}</b>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Comparativo com {{ ano - 1 }}</span></div>
+            <div class="zone-card finance-status-grid">
+                <div><span class="eyebrow">Saldo {{ ano - 1 }}</span><b class="num {{ resumoAnoAnterior.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ resumoAnoAnterior.balance|number_format(2, ',', '.') }}</b></div>
+                <div><span class="eyebrow">Saldo {{ ano }}</span><b class="num {{ resumo.balance >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ resumo.balance|number_format(2, ',', '.') }}</b></div>
+                <div><span class="eyebrow">Diferença</span><b class="num {{ (resumo.balance - resumoAnoAnterior.balance) >= 0 ? 'text-ok' : 'text-danger' }}">R$ {{ (resumo.balance - resumoAnoAnterior.balance)|number_format(2, ',', '.') }}</b></div>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Evolução mês a mês</span></div>
+            <div class="zone-card finance-evolucao">
+                {% for mesItem in meses %}
+                    <div class="finance-evolucao-col">
+                        <div class="finance-evolucao-duas-linhas">
+                            <span class="text-ok">{{ mesItem.incomeLabel }}</span>
+                            <span class="text-danger">{{ mesItem.expenseLabel }}</span>
+                        </div>
+                        <div class="finance-evolucao-bar-wrap finance-evolucao-bar-wrap-dupla">
+                            <div class="finance-evolucao-bar ok" style="height: {{ maiorValor > 0 ? (mesItem.income / maiorValor * 100) : 0 }}%;"></div>
+                            <div class="finance-evolucao-bar danger" style="height: {{ maiorValor > 0 ? (mesItem.expense / maiorValor * 100) : 0 }}%;"></div>
+                        </div>
+                        <span class="finance-evolucao-label">{{ mesItem.label }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="finance-evolucao-legenda">
+                <span><i class="finance-legend-dot" style="background: var(--ok);"></i> Receita</span>
+                <span><i class="finance-legend-dot" style="background: var(--danger);"></i> Despesa</span>
+            </div>
+        </div>
+
+        <div class="zone">
+            <div class="zone-head"><span class="eyebrow">Despesas por categoria no ano</span></div>
+            <div class="zone-card finance-categoria-chart">
+                {% if donut.gradiente %}
+                    <div class="finance-donut" style="background: conic-gradient({{ donut.gradiente|raw }});">
+                        <div class="finance-donut-centro">
+                            <span class="finance-hint" style="margin:0;">Total</span>
+                            <b class="num">R$ {{ resumo.expense|number_format(0, ',', '.') }}</b>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="finance-hint">Nenhuma despesa neste ano.</p>
+                {% endif %}
+                <div class="finance-donut-legend">
+                    {% for linha in donut.linhas %}
+                        <div class="finance-bar-row">
+                            <span class="finance-bar-label"><i class="finance-legend-dot" style="background: {{ linha.cor }};"></i>{{ linha.nome }}</span>
+                            <div class="finance-bar-track">
+                                <div class="finance-bar-fill" style="width: {{ linha.fatiaPercentual }}%; background: {{ linha.cor }};"></div>
+                            </div>
+                            <span class="finance-bar-value">R$ {{ linha.total|number_format(2, ',', '.') }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

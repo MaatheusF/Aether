@@ -1,0 +1,83 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/salario.html.twig — Configuração do salário mensal padrão
+   (módulo Finanças). Ver docs/finance/SCOPE.md § Configuração: salário
+   mensal padrão. Variáveis esperadas (ver
+   FinanceRecurringController::salario): salario, categorias, error
+========================================================================== #}
+
+{% block title %}Salário padrão · Finanças{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>Salário mensal padrão</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="view-tabs">
+        <a href="{{ path('app_finance') }}">Lançamentos</a>
+        <a href="{{ path('app_finance_balancete') }}">Balancete</a>
+        <a href="{{ path('app_finance_indicadores') }}">Indicadores</a>
+        <a href="{{ path('app_finance_categorias') }}">Categorias</a>
+        <a href="{{ path('app_finance_recorrencias') }}">Recorrências</a>
+        <a href="{{ path('app_finance_salario') }}" class="on">Salário padrão</a>
+    </div>
+
+    {% if error %}
+        <div class="status-banner alert">{{ error }}</div>
+    {% endif %}
+
+    <p class="finance-hint">
+        Esse valor é usado automaticamente para gerar o lançamento de renda de cada mês novo.
+        Mudar aqui só afeta os meses a partir de agora -- os meses anteriores continuam com o
+        valor que estava valendo quando foram gerados.
+    </p>
+
+    <div class="zone-card finance-form-card">
+        <form method="post" class="finance-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+            <label class="finance-field">
+                <span>Categoria de renda</span>
+                <select name="category_id" required>
+                    <option value="">Selecione…</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {{ salario and salario.categoryId == categoria.id ? 'selected' : '' }}>{{ categoria.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            {% if categorias is empty %}
+                <p class="finance-hint">Crie antes uma categoria de renda (ex: "Salário") em <a href="{{ path('app_finance_categorias') }}">Categorias</a>.</p>
+            {% endif %}
+
+            <div class="finance-field-row">
+                <label class="finance-field">
+                    <span>Valor padrão (R$)</span>
+                    <input type="text" inputmode="decimal" name="default_amount" value="{{ salario ? salario.defaultAmount : '' }}" placeholder="0,00" required>
+                </label>
+                <label class="finance-field">
+                    <span>Dia do mês</span>
+                    <input type="number" min="1" max="31" name="day_of_month" value="{{ salario ? salario.dayOfMonth : '' }}" placeholder="Ex: 5" required>
+                </label>
+            </div>
+
+            <div class="finance-form-actions">
+                <button type="submit" class="btn btn-primary">Salvar salário padrão</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

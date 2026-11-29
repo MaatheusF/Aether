@@ -1,0 +1,57 @@
+{# ==========================================================================
+   finance/_parcelamento_campos.html.twig — Campos do form de nova compra
+   parcelada, compartilhados entre a página cheia (parcelamento_novo.html.twig)
+   e o modal (parcelamento_novo_modal.html.twig). Variáveis esperadas:
+   categorias, error, valores, cancelMode ('link'|'modal').
+========================================================================== #}
+{% if error %}
+    <div class="status-banner alert">{{ error }}</div>
+{% endif %}
+
+<p class="finance-hint">O valor total é dividido igualmente entre as parcelas (a última absorve o resto do arredondamento). Cada parcela vira um lançamento próprio, um por mês a partir da data da primeira parcela.</p>
+
+<form method="post" action="{{ path('app_finance_parcelamento_novo') }}" class="finance-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+    <label class="finance-field">
+        <span>Categoria</span>
+        <select name="category_id" required>
+            <option value="">Selecione…</option>
+            {% for categoria in categorias %}
+                <option value="{{ categoria.id }}" {{ valores.category_id|default(null) == categoria.id ? 'selected' : '' }}>
+                    {{ categoria.name }} ({{ categoria.type.value == 'income' ? 'renda' : 'despesa' }})
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label class="finance-field">
+        <span>Descrição</span>
+        <input type="text" name="description" value="{{ valores.description|default('') }}" placeholder="Ex: Geladeira, Notebook…" required>
+    </label>
+
+    <div class="finance-field-row">
+        <label class="finance-field">
+            <span>Valor total (R$)</span>
+            <input type="text" inputmode="decimal" name="total_amount" value="{{ valores.total_amount|default('') }}" placeholder="0,00" required>
+        </label>
+        <label class="finance-field">
+            <span>Número de parcelas</span>
+            <input type="number" min="2" max="60" name="total_installments" value="{{ valores.total_installments|default('') }}" placeholder="Ex: 12" required>
+        </label>
+    </div>
+
+    <label class="finance-field">
+        <span>Data da 1ª parcela</span>
+        <input type="date" name="reference_date" value="{{ valores.reference_date|default('') }}" required>
+    </label>
+
+    <div class="finance-form-actions">
+        <button type="submit" class="btn btn-primary">Criar parcelamento</button>
+        {% if cancelMode == 'modal' %}
+            <button type="button" class="btn" data-modal-close>Cancelar</button>
+        {% else %}
+            <a href="{{ path('app_finance') }}" class="btn">Cancelar</a>
+        {% endif %}
+    </div>
+</form>

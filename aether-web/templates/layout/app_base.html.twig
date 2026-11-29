@@ -41,6 +41,7 @@
 <body>
 
 <div class="rail-overlay" id="rail-overlay"></div>
+<div class="modal-overlay" id="modal-root"></div>
 
 <div class="app">
     {# block() é chamado aqui dentro do próprio corpo do layout (igual o
@@ -58,6 +59,7 @@
 </div>
 
 <script src="{{ asset('js/components/rail.js') }}"></script>
+<script src="{{ asset('js/components/modal.js') }}"></script>
 <script src="{{ asset('js/config.js') }}"></script>
 <script src="{{ asset('js/services/api_status.js') }}"></script>
 {% block javascripts %}{% endblock %}

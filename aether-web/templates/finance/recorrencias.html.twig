@@ -1,0 +1,119 @@
+{% extends 'layout/app_base.html.twig' %}
+
+{# ==========================================================================
+   finance/recorrencias.html.twig — Modelos de recorrência (módulo Finanças)
+   Variáveis esperadas (ver FinanceRecurringController): modelos,
+   categorias, error. O salário padrão não aparece aqui -- tem tela própria
+   (app_finance_salario).
+========================================================================== #}
+
+{% block title %}Recorrências · Finanças{% endblock %}
+{% block active_view %}finance{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/pages/finance.css') }}?v=1">
+{% endblock %}
+
+{% block bar %}
+    <div class="bar">
+        <button type="button" class="theme-toggle rail-toggle-btn" id="rail-toggle" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="bar-title">
+            <p class="eyebrow">Módulo · Finanças</p>
+            <h1>Recorrências</h1>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="view-tabs">
+        <a href="{{ path('app_finance') }}">Lançamentos</a>
+        <a href="{{ path('app_finance_balancete') }}">Balancete</a>
+        <a href="{{ path('app_finance_indicadores') }}">Indicadores</a>
+        <a href="{{ path('app_finance_categorias') }}">Categorias</a>
+        <a href="{{ path('app_finance_recorrencias') }}" class="on">Recorrências</a>
+        <a href="{{ path('app_finance_salario') }}">Salário padrão</a>
+    </div>
+
+    {% if error %}
+        <div class="status-banner alert">{{ error }}</div>
+    {% endif %}
+
+    <p class="finance-hint">Cada modelo gera um lançamento automaticamente todo mês, no dia escolhido. Editar o valor padrão aqui não muda os meses já gerados -- só os próximos.</p>
+
+    <div class="finance-table finance-table-recorrencia">
+        <div class="finance-row finance-row-head">
+            <span>Descrição</span>
+            <span>Categoria</span>
+            <span>Valor padrão</span>
+            <span>Dia</span>
+            <span>Ativo</span>
+            <span></span>
+        </div>
+        {% for modelo in modelos %}
+            <form method="post" action="{{ path('app_finance_recorrencia_editar', { id: modelo.id }) }}" class="finance-row">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+                <input type="text" name="description" value="{{ modelo.description }}" class="finance-categoria-nome">
+                <select name="category_id">
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}" {{ categoria.id == modelo.categoryId ? 'selected' : '' }}>{{ categoria.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="text" inputmode="decimal" name="default_amount" value="{{ modelo.defaultAmount }}" class="finance-categoria-budget">
+                <input type="number" min="1" max="31" name="day_of_month" value="{{ modelo.dayOfMonth }}" class="finance-dia-input">
+                <label class="finance-rec-ativo">
+                    <input type="checkbox" name="active" value="1" {{ modelo.active ? 'checked' : '' }}>
+                    <span class="finance-rec-ativo-texto">Ativo</span>
+                </label>
+                <span class="finance-acoes">
+                    <button type="submit" class="btn">Salvar</button>
+                    <button type="submit" formaction="{{ path('app_finance_recorrencia_excluir', { id: modelo.id }) }}" class="finance-icon-btn danger" onclick="return confirm('Excluir esta recorrência?');" aria-label="Excluir">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                </span>
+            </form>
+        {% else %}
+            <p class="finance-hint">Nenhuma recorrência cadastrada ainda.</p>
+        {% endfor %}
+    </div>
+
+    <div class="zone">
+        <div class="zone-head"><span class="eyebrow">Nova recorrência</span></div>
+        <div class="zone-card">
+            <form method="post" action="{{ path('app_finance_recorrencia_novo') }}" class="finance-form">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}">
+
+                <label class="finance-field">
+                    <span>Categoria</span>
+                    <select name="category_id" required>
+                        <option value="">Selecione…</option>
+                        {% for categoria in categorias %}
+                            <option value="{{ categoria.id }}">{{ categoria.name }} ({{ categoria.type.value == 'income' ? 'renda' : 'despesa' }})</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label class="finance-field">
+                    <span>Descrição</span>
+                    <input type="text" name="description" placeholder="Ex: Aluguel, Internet…" required>
+                </label>
+
+                <div class="finance-field-row">
+                    <label class="finance-field">
+                        <span>Valor padrão (R$)</span>
+                        <input type="text" inputmode="decimal" name="default_amount" placeholder="0,00" required>
+                    </label>
+                    <label class="finance-field">
+                        <span>Dia do mês</span>
+                        <input type="number" min="1" max="31" name="day_of_month" placeholder="Ex: 10" required>
+                    </label>
+                </div>
+
+                <div class="finance-form-actions">
+                    <button type="submit" class="btn btn-primary">Adicionar recorrência</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
