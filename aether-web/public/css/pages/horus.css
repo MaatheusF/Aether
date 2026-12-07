@@ -38,9 +38,16 @@
 .btn-warn { border-color: color-mix(in srgb, var(--warn) 50%, transparent); color: var(--text-warn); }
 .btn-warn:hover { background: color-mix(in srgb, var(--warn) 10%, transparent); border-color: var(--warn); }
 
-/* ---------- modal de confirmação (acionar o portão) ---------- */
-.modal-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-overlay.hidden { display: none; }
+/* ---------- modal de confirmação (acionar o portão) ----------
+   Classe própria (.confirm-overlay), não .modal-overlay: esse nome passou
+   a ser usado pelo modal genérico do projeto (ver components.css, #modal-
+   root) depois do trabalho no Finance. Como os dois definiam .modal-overlay
+   com as mesmas 20 linhas de especificidade, a regra genérica (opacity:0;
+   pointer-events:none; só trocado pra 1/auto via .open, que este modal
+   nunca adiciona) ficava valendo por cima -- o overlay chegava a perder o
+   .hidden mas continuava invisível e sem clique nenhum funcionando. */
+.confirm-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.confirm-overlay.hidden { display: none; }
 .modal-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
 .modal-card h2 { font-size: 15px; margin-bottom: 6px; }
 .modal-card p { font-size: 13px; color: var(--text-2); margin-bottom: 18px; }
