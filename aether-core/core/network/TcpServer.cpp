@@ -1,7 +1,6 @@
 #include "TcpServer.hpp"
 #include "../../protocols/aether/include/Parser.hpp"
 #include "TcpResponseChannel.hpp"
-
 #include <sys/socket.h>
 #include <unistd.h>
 #include <cstring>
@@ -32,6 +31,10 @@ void TcpServer::start()
     {
         throw std::runtime_error("[Core TCP] Erro ao criar Socket do servidor");
     }
+
+    /// Permite bind do servidor mesmo com a porta de conexão em uso no Servidor Linux
+    const int reuseAddr = 1;
+    setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR, &reuseAddr, sizeof(reuseAddr));
 
     sockaddr_in serverAddr{};                                       /// Estrutura para o endereço do servidor
     serverAddr.sin_family = AF_INET;                                /// Família de endereços IPv4
