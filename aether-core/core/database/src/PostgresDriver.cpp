@@ -69,8 +69,26 @@ bool PostgresDriver::isConnected() const
  * @param sql String contendo o comando SQL a ser executado.
  * @return PGresult* contendo o resultado ou nullptr se houver erro.
  */
-PGresult* PostgresDriver::query(const std::string& sql) const
+PGresult* PostgresDriver::query(const std::string& sql)
 {
+    // Verifica se a conexão está ativa
+    if (!isConnected())
+    {
+        // Reaproveita o mesmo objeto de conexão evitando vazamento de memoria
+        if (m_conn) {
+            PQreset(m_conn);   // reaproveita a conexão
+        }
+        else {
+            connect();
+        }
+
+        // Verifica se ainda está desconectado e retorna erro "nullptr"
+        if (!isConnected()) {
+            std::cerr << " [Core Database] Falha ao reconectar: " << PQerrorMessage(m_conn) << std::endl;
+            return nullptr;
+        }
+    }
+
     PGresult* res = PQexec(m_conn, sql.c_str()); //Executa o SQL no banco de dados
 
     //Verifica se ocorreu algum erro na transação com o banco de dados

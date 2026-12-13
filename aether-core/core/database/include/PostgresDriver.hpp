@@ -52,7 +52,7 @@ public:
      * Importante:
      *  - O chamador **deve liberar** o resultado usando freeResult().
      */
-    PGresult* query(const std::string& sql) const;
+    PGresult* query(const std::string& sql);
 
     /**
      * @brief Libera a memória associada a um PGresult.
