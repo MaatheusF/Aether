@@ -65,6 +65,10 @@
    viram áreas nomeadas e o rótulo ajuda a identificar o campo. */
 .finance-rec-ativo { display: flex; align-items: center; gap: 6px; justify-self: center; }
 .finance-rec-ativo-texto { display: none; font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+/* O checkbox fica centralizado na própria coluna (acima), mas o cabeçalho
+   "Ativo" é texto normal alinhado à esquerda por padrão -- sem isso os dois
+   ficam desalinhados entre si. */
+.finance-table-recorrencia .finance-row-head span:nth-child(5) { text-align: center; }
 
 /* ---------- botão de ícone (ações da linha) ---------- */
 .finance-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); cursor: pointer; padding: 0; flex: none; transition: border-color .15s ease, color .15s ease; }
@@ -216,7 +220,7 @@
     .finance-table-recorrencia .finance-row input[name="default_amount"] { grid-area: valor; }
     .finance-table-recorrencia .finance-row input[name="day_of_month"] { grid-area: dia; }
     .finance-table-recorrencia .finance-row .finance-rec-ativo { grid-area: ativo; justify-self: start; }
-    .finance-table-recorrencia .finance-row .finance-acoes { grid-area: acoes; justify-self: end; }
+    .finance-table-recorrencia .finance-row .finance-acoes { grid-area: acoes; justify-self: end; flex-wrap: wrap; }
     .finance-rec-ativo-texto { display: inline; }
 
     /* ---------- lançamentos: data+descrição numa linha, valor+status+ações

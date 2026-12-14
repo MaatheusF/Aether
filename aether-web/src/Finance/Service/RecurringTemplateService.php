@@ -55,6 +55,7 @@ final class RecurringTemplateService
         string $description,
         string $defaultAmount,
         int $dayOfMonth,
+        ?\DateTimeImmutable $startDate = null,
     ): RecurringTemplate {
         $category = $this->requireCategory($user, $categoryId);
         $this->validate($description, $defaultAmount, $dayOfMonth);
@@ -66,9 +67,24 @@ final class RecurringTemplateService
             trim($description),
             $defaultAmount,
             $dayOfMonth,
+            $startDate ?? new \DateTimeImmutable('first day of this month'),
         );
 
         return $this->findOrFail($user, $id);
+    }
+
+    /**
+     * Encerra um modelo sem apagar ele nem os lançamentos que já gerou --
+     * só para de gerar novos a partir de agora (ver
+     * RecurringTemplateRepository::deactivate()). Diferente de delete(),
+     * que remove o modelo e o faz sumir do histórico de "lançamentos deste
+     * modelo" (apesar dos próprios lançamentos continuarem existindo, ver
+     * ON DELETE SET NULL em finance.entry.recurring_template_id).
+     */
+    public function finalize(User $user, int $id): void
+    {
+        $this->findOrFail($user, $id);
+        $this->templates->deactivate($id);
     }
 
     public function update(
@@ -122,6 +138,7 @@ final class RecurringTemplateService
                 'Salario',
                 $defaultAmount,
                 $dayOfMonth,
+                new \DateTimeImmutable('first day of this month'),
                 isSalaryDefault: true,
             );
 
@@ -142,6 +159,14 @@ final class RecurringTemplateService
     public function generateMissingForMonth(User $user, int $year, int $month): void
     {
         foreach ($this->listActiveForUser($user) as $template) {
+            // Nunca gera retroativo a partir de um mês anterior ao início
+            // do modelo -- sem isso, só visitar um mês antigo (ou futuro
+            // distante) já bastava pra criar lançamento ali, mesmo que o
+            // modelo nem existisse ainda naquela época.
+            if (!$template->cobreOMes($year, $month)) {
+                continue;
+            }
+
             if ($this->entries->existsForTemplateInMonth($template->id, $year, $month)) {
                 continue;
             }

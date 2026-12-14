@@ -18,8 +18,14 @@
      do Katabatic para passar 4,5:1 de contraste (WCAG AA). */
   --accent: #AD4E00; --on-accent: #FFFFFF; --ice: #2C7CA5; --ok: #2F7D50; --warn: #A87408; --danger: #B33B2C;
   --shadow: 0 1px 2px rgba(14,24,29,.06), 0 10px 30px rgba(14,24,29,.06);
+  /* Sem isso, controles nativos do navegador (popup de <input type="date"/
+     "month">, scrollbar, etc) sempre desenham no modo claro do SO, mesmo
+     com o resto da página no tema escuro -- cada bloco de tema abaixo seta
+     o valor certo pro color-scheme acompanhar o data-theme atual. */
+  color-scheme: light;
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0A0E11; --surface: #121A1F; --surface-2: #18232A;
   --border: #24333E; --border-strong: #334754;
   /* --muted um pouco mais claro que o valor original (#6F838E): como texto

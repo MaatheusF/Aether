@@ -68,7 +68,15 @@
                 </label>
                 <span class="finance-acoes">
                     <button type="submit" class="btn">Salvar</button>
-                    <button type="submit" formaction="{{ path('app_finance_recorrencia_excluir', { id: modelo.id }) }}" class="finance-icon-btn danger" onclick="return confirm('Excluir esta recorrência?');" aria-label="Excluir">
+                    {% if modelo.active %}
+                        {# Para de gerar novos lançamentos a partir de agora, sem apagar
+                           nada -- diferente do Excluir, que remove o modelo inteiro (ver
+                           RecurringTemplateService::finalize() vs. delete()). #}
+                        <button type="submit" formaction="{{ path('app_finance_recorrencia_finalizar', { id: modelo.id }) }}" class="finance-icon-btn" onclick="return confirm('Finalizar esta recorrência? Ela para de gerar novos lançamentos, mas os já gerados continuam existindo.');" aria-label="Finalizar" title="Finalizar (mantém os lançamentos já gerados)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                        </button>
+                    {% endif %}
+                    <button type="submit" formaction="{{ path('app_finance_recorrencia_excluir', { id: modelo.id }) }}" class="finance-icon-btn danger" onclick="return confirm('Excluir esta recorrência? Os lançamentos já gerados continuam existindo, mas deixam de aparecer agrupados por este modelo.');" aria-label="Excluir">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                     </button>
                 </span>
@@ -109,6 +117,16 @@
                         <input type="number" min="1" max="31" name="day_of_month" placeholder="Ex: 10" required>
                     </label>
                 </div>
+
+                <label class="finance-field">
+                    <span>Mês de início</span>
+                    {# Por padrão o navegador só abre o popup do calendário clicando
+                       no iconezinho à direita -- clicar no resto do campo só foca
+                       pra digitar. showPicker() abre o popup em qualquer clique;
+                       guard com "&&" porque Firefox/Safari ainda não suportam. #}
+                    <input type="month" name="start_month" value="{{ "now"|date('Y-m') }}" required onclick="this.showPicker && this.showPicker()">
+                </label>
+                <p class="finance-hint">O primeiro lançamento é gerado nesse mês -- meses anteriores a ele nunca são preenchidos automaticamente, mesmo navegando até eles.</p>
 
                 <div class="finance-form-actions">
                     <button type="submit" class="btn btn-primary">Adicionar recorrência</button>

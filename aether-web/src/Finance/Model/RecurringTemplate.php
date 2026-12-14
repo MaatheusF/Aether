@@ -27,6 +27,7 @@ final class RecurringTemplate
         public readonly int $dayOfMonth,
         public readonly bool $active,
         public readonly bool $isSalaryDefault,
+        public readonly \DateTimeImmutable $startDate,
         public readonly \DateTimeImmutable $createdAt,
         public readonly ?\DateTimeImmutable $updatedAt,
     ) {
@@ -44,8 +45,23 @@ final class RecurringTemplate
             dayOfMonth: (int) $row['day_of_month'],
             active: (bool) $row['active'],
             isSalaryDefault: (bool) $row['is_salary_default'],
+            startDate: new \DateTimeImmutable($row['start_date']),
             createdAt: new \DateTimeImmutable($row['created_at']),
             updatedAt: null !== $row['updated_at'] ? new \DateTimeImmutable($row['updated_at']) : null,
         );
+    }
+
+    /**
+     * Esse modelo deveria ter gerado um lançamento no mês/ano pedido? Falso
+     * para qualquer mês anterior a `startDate` -- é o que impede o gerador
+     * de preencher retroativamente meses que o usuário só está navegando
+     * (ver RecurringTemplateService::generateMissingForMonth()).
+     */
+    public function cobreOMes(int $year, int $month): bool
+    {
+        $inicioAno = (int) $this->startDate->format('Y');
+        $inicioMes = (int) $this->startDate->format('n');
+
+        return $year > $inicioAno || ($year === $inicioAno && $month >= $inicioMes);
     }
 }

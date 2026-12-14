@@ -61,14 +61,15 @@ final class RecurringTemplateRepository
         string $description,
         string $defaultAmount,
         int $dayOfMonth,
+        \DateTimeImmutable $startDate,
         bool $isSalaryDefault = false,
     ): int {
         $this->connection->executeStatement(
             <<<'SQL'
                 INSERT INTO finance.recurring_template
-                    (user_id, category_id, type, description, default_amount, day_of_month, active, is_salary_default, created_at)
+                    (user_id, category_id, type, description, default_amount, day_of_month, active, is_salary_default, start_date, created_at)
                 VALUES
-                    (:userId, :categoryId, :type, :description, :defaultAmount, :dayOfMonth, TRUE, :isSalaryDefault, :createdAt)
+                    (:userId, :categoryId, :type, :description, :defaultAmount, :dayOfMonth, TRUE, :isSalaryDefault, :startDate, :createdAt)
                 SQL,
             [
                 'userId' => $userId,
@@ -78,12 +79,26 @@ final class RecurringTemplateRepository
                 'defaultAmount' => $defaultAmount,
                 'dayOfMonth' => $dayOfMonth,
                 'isSalaryDefault' => $isSalaryDefault,
+                'startDate' => $startDate->format('Y-m-01'),
                 'createdAt' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
             ],
             ['isSalaryDefault' => ParameterType::BOOLEAN],
         );
 
         return (int) $this->connection->lastInsertId('finance.recurring_template_id_seq');
+    }
+
+    /**
+     * Encerra o modelo sem apagar nada -- só liga a mesma flag `active` que
+     * o gerador já respeita, deixando intactos todos os lançamentos já
+     * gerados (diferente de delete(), que remove o modelo por completo).
+     */
+    public function deactivate(int $id): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE finance.recurring_template SET active = FALSE, updated_at = :updatedAt WHERE id = :id',
+            ['updatedAt' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'), 'id' => $id],
+        );
     }
 
     public function update(

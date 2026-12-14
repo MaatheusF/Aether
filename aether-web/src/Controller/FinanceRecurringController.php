@@ -44,10 +44,25 @@ final class FinanceRecurringController extends AbstractController
                 (string) $request->request->get('description'),
                 str_replace(',', '.', (string) $request->request->get('default_amount')),
                 (int) $request->request->get('day_of_month'),
+                $this->mesDeInicioDoFormulario($request),
             );
         } catch (\InvalidArgumentException $e) {
             return $this->render('finance/recorrencias.html.twig', $this->telaPadrao($e->getMessage()));
         }
+
+        return $this->redirectToRoute('app_finance_recorrencias');
+    }
+
+    /**
+     * Para de gerar novos lançamentos a partir deste modelo, sem apagar o
+     * modelo nem nenhum lançamento já gerado (ver
+     * RecurringTemplateService::finalize()).
+     */
+    #[Route('/{id<\d+>}/finalizar', name: 'app_finance_recorrencia_finalizar', methods: ['POST'])]
+    public function finalizar(Request $request, int $id): Response
+    {
+        $this->validarCsrfOuFalhar($request);
+        $this->recurring->finalize($this->usuarioAtual(), $id);
 
         return $this->redirectToRoute('app_finance_recorrencias');
     }
@@ -160,5 +175,25 @@ final class FinanceRecurringController extends AbstractController
         if (!$this->isCsrfTokenValid('submit', (string) $request->request->get('_csrf_token'))) {
             throw $this->createAccessDeniedException('Token CSRF invalido.');
         }
+    }
+
+    /**
+     * Lê o campo "Mês de início" (<input type="month">, formato "AAAA-MM")
+     * -- se vier vazio ou num formato inesperado, cai pro mês atual (mesmo
+     * padrão de antes, quando o campo não existia).
+     */
+    private function mesDeInicioDoFormulario(Request $request): \DateTimeImmutable
+    {
+        $valor = (string) $request->request->get('start_month');
+
+        if (1 === preg_match('/^(\d{4})-(\d{2})$/', $valor, $m)) {
+            try {
+                return new \DateTimeImmutable(sprintf('%04d-%02d-01', (int) $m[1], (int) $m[2]));
+            } catch (\Exception) {
+                // cai pro padrao abaixo
+            }
+        }
+
+        return new \DateTimeImmutable('first day of this month');
     }
 }
